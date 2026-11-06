@@ -1,0 +1,152 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "./shadcn-base.css";
+
+/* Light only: shadcn's dark: styles apply under a .dark class this app never sets,
+   so a Mac in dark mode still gets the light theme. */
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-graphite: var(--graphite);
+  --color-faint: var(--faint);
+  --color-rule-strong: var(--rule-strong);
+  --color-sky: var(--sky);
+  --color-pencil: var(--pencil);
+  --color-pencil-wash: var(--pencil-wash);
+  --color-ledger: var(--ledger);
+  --color-ledger-wash: var(--ledger-wash);
+  --color-amber-wash: var(--amber-wash);
+  --color-amber-ink: var(--amber-ink);
+  --font-sans: var(--font-open-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-merriweather), Georgia, serif;
+  --font-strong: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* The yelishgiri.com palette: blue-grey page, white cards, hairline borders, black
+   primary and sky blue as the only accent. Red means an auditor's judgment is needed;
+   green means it ties out. */
+:root {
+  --paper: #eef1f5;
+  --ink: #0d1117;
+  --graphite: #5d6773;
+  --faint: #8b95a1;
+  --rule: #e4e7eb;
+  --rule-strong: #cfd6de;
+  --sky: #3b9eff;
+  --pencil: #c4302b;
+  --pencil-wash: #fbedec;
+  --ledger: #2e7a50;
+  --ledger-wash: #eaf4ee;
+  --amber-wash: #fdf3dc;
+  --amber-ink: #8a5a06;
+
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: #ffffff;
+  --card-foreground: var(--ink);
+  --popover: #f6f8fa;
+  --popover-foreground: var(--ink);
+  --primary: var(--ink);
+  --primary-foreground: #ffffff;
+  --secondary: rgb(0 0 0 / 0.05);
+  --secondary-foreground: var(--ink);
+  --muted: rgb(0 0 0 / 0.04);
+  --muted-foreground: var(--graphite);
+  --accent: rgb(0 0 0 / 0.05);
+  --accent-foreground: var(--ink);
+  --destructive: var(--pencil);
+  --border: var(--rule);
+  --input: var(--rule);
+  --ring: var(--sky);
+  --radius: 0.625rem;
+  --sidebar: var(--paper);
+  --sidebar-foreground: var(--ink);
+  --sidebar-primary: var(--ink);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #ffffff;
+  --sidebar-accent-foreground: var(--ink);
+  --sidebar-border: var(--rule);
+  --sidebar-ring: var(--sky);
+}
+
+/* Merriweather for titles, Inter for anything bold, Open Sans for the rest. */
+@utility font-title {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+@utility font-strong {
+  font-family: var(--font-strong);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-size: 15px;
+    line-height: 1.5;
+    font-feature-settings:
+      "tnum" 1,
+      "lnum" 1;
+    -webkit-font-smoothing: antialiased;
+  }
+  /* Bold text switches family, not just weight, so it never falls back to faux bold. */
+  :where(b, strong, th, .font-medium, .font-semibold, .font-bold, .font-extrabold) {
+    font-family: var(--font-strong);
+  }
+  :focus-visible {
+    outline: 2px solid var(--sky);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
