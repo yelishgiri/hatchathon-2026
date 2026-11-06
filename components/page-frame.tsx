@@ -21,10 +21,10 @@ export function PageFrame({
           {(heading || action) && (
             <div className="flex flex-wrap items-start justify-between gap-4 px-4 lg:px-6">
               <div>
-                {heading && <h2 className="font-title text-[28px] leading-tight">{heading}</h2>}
-                {description && (
-                  <p className="text-muted-foreground mt-2 text-[15px]">{description}</p>
+                {heading && (
+                  <h2 className="font-title text-navy text-[30px] leading-tight">{heading}</h2>
                 )}
+                {description && <p className="text-ink mt-2.5 text-[15px]">{description}</p>}
               </div>
               {action}
             </div>

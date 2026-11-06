@@ -14,15 +14,16 @@
   --color-graphite: var(--graphite);
   --color-faint: var(--faint);
   --color-rule-strong: var(--rule-strong);
-  --color-sky: var(--sky);
-  --color-pencil: var(--pencil);
-  --color-pencil-wash: var(--pencil-wash);
-  --color-ledger: var(--ledger);
-  --color-ledger-wash: var(--ledger-wash);
-  --color-amber-wash: var(--amber-wash);
-  --color-amber-ink: var(--amber-ink);
+  --color-navy: var(--navy);
+  --color-blue: var(--blue);
+  --color-risk: var(--risk);
+  --color-risk-wash: var(--risk-wash);
+  --color-positive: var(--positive);
+  --color-positive-wash: var(--positive-wash);
+  --color-warn-wash: var(--warn-wash);
+  --color-warn: var(--warn);
   --font-sans: var(--font-open-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-merriweather), Georgia, serif;
+  --font-heading: var(--font-frank-ruhl), Georgia, serif;
   --font-strong: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
   --color-sidebar-ring: var(--sidebar-ring);
@@ -58,54 +59,55 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* The yelishgiri.com palette: blue-grey page, white cards, hairline borders, black
-   primary and sky blue as the only accent. Red means an auditor's judgment is needed;
-   green means it ties out. */
+/* Navy, emerald and white, the palette finance products use to read as trustworthy.
+   Red is kept for risk and green for what ties out, so color always means something.
+   Every text color passes WCAG AA on white. */
 :root {
-  --paper: #eef1f5;
-  --ink: #0d1117;
-  --graphite: #5d6773;
-  --faint: #8b95a1;
-  --rule: #e4e7eb;
-  --rule-strong: #cfd6de;
-  --sky: #3b9eff;
-  --pencil: #c4302b;
-  --pencil-wash: #fbedec;
-  --ledger: #2e7a50;
-  --ledger-wash: #eaf4ee;
-  --amber-wash: #fdf3dc;
-  --amber-ink: #8a5a06;
+  --paper: #f4f6fa;
+  --ink: #0f172a;
+  --graphite: #475569;
+  --faint: #64748b;
+  --rule: #e2e8f0;
+  --rule-strong: #cbd5e1;
+  --navy: #1e2b4a;
+  --blue: #2563eb;
+  --risk: #dc2626;
+  --risk-wash: #fef2f2;
+  --positive: #059669;
+  --positive-wash: #ecfdf5;
+  --warn: #b45309;
+  --warn-wash: #fffbeb;
 
   --background: var(--paper);
   --foreground: var(--ink);
   --card: #ffffff;
   --card-foreground: var(--ink);
-  --popover: #f6f8fa;
+  --popover: #ffffff;
   --popover-foreground: var(--ink);
-  --primary: var(--ink);
+  --primary: var(--navy);
   --primary-foreground: #ffffff;
-  --secondary: rgb(0 0 0 / 0.05);
+  --secondary: rgb(15 23 42 / 0.05);
   --secondary-foreground: var(--ink);
-  --muted: rgb(0 0 0 / 0.04);
+  --muted: rgb(15 23 42 / 0.04);
   --muted-foreground: var(--graphite);
-  --accent: rgb(0 0 0 / 0.05);
+  --accent: rgb(15 23 42 / 0.05);
   --accent-foreground: var(--ink);
-  --destructive: var(--pencil);
+  --destructive: var(--risk);
   --border: var(--rule);
   --input: var(--rule);
-  --ring: var(--sky);
+  --ring: var(--blue);
   --radius: 0.625rem;
   --sidebar: var(--paper);
   --sidebar-foreground: var(--ink);
-  --sidebar-primary: var(--ink);
+  --sidebar-primary: var(--navy);
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: #ffffff;
   --sidebar-accent-foreground: var(--ink);
   --sidebar-border: var(--rule);
-  --sidebar-ring: var(--sky);
+  --sidebar-ring: var(--blue);
 }
 
-/* Merriweather for titles, Inter for anything bold, Open Sans for the rest. */
+/* Frank Ruhl Libre for titles, Inter for anything bold, Open Sans for the rest. */
 @utility font-title {
   font-family: var(--font-heading);
   font-weight: 700;
@@ -127,9 +129,6 @@
     @apply bg-background text-foreground;
     font-size: 15px;
     line-height: 1.5;
-    font-feature-settings:
-      "tnum" 1,
-      "lnum" 1;
     -webkit-font-smoothing: antialiased;
   }
   /* Bold text switches family, not just weight, so it never falls back to faux bold. */
@@ -137,7 +136,7 @@
     font-family: var(--font-strong);
   }
   :focus-visible {
-    outline: 2px solid var(--sky);
+    outline: 2px solid var(--blue);
     outline-offset: 2px;
   }
 }

@@ -23,8 +23,9 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
   components and packages rather than keeping them "just in case".
 - Write a comment only for a decision the code can't explain: why a limit
   exists, why the obvious approach was not taken. Use `//`, short and plain.
-- Red is reserved for exceptions and fraud indicators, green for "ties
-  out". Sky blue is the only accent. No gradients.
+- Navy, emerald and white. Red is reserved for risk (exceptions and fraud
+  indicators), green for what ties out, and blue for links and focus. No
+  gradients.
 
 ## Commits
 

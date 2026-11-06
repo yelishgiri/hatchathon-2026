@@ -125,13 +125,13 @@ export function WorkpaperView({ findings }: { findings: Finding[] }) {
         <Card className="rounded-[10px] shadow-none">
           <CardHeader>
             <CardDescription>Dispositions</CardDescription>
-            <CardTitle className="font-strong text-3xl font-bold tabular-nums">
+            <CardTitle className="font-strong text-3xl font-semibold tabular-nums">
               {done} of {findings.length}
             </CardTitle>
             <CardAction>
               <Badge
                 variant="outline"
-                className={complete ? "text-ledger" : "text-muted-foreground"}
+                className={complete ? "text-positive" : "text-muted-foreground"}
               >
                 {complete ? <CircleCheckIcon /> : <TriangleAlertIcon />}
                 {complete ? "Ready for review" : `${open.length} still open`}
@@ -147,9 +147,9 @@ export function WorkpaperView({ findings }: { findings: Finding[] }) {
                     key={c.status}
                     title={`${c.status}: ${c.n}`}
                     className={cn(
-                      c.status === "Cleared" && "bg-ledger",
-                      c.status === "Proposed adjustment" && "bg-sky",
-                      c.status === "Report as finding" && "bg-pencil",
+                      c.status === "Cleared" && "bg-positive",
+                      c.status === "Proposed adjustment" && "bg-blue",
+                      c.status === "Report as finding" && "bg-risk",
                       c.status === "Passed" && "bg-faint",
                     )}
                     style={{ width: `${(c.n / findings.length) * 100}%` }}
@@ -219,7 +219,7 @@ export function WorkpaperView({ findings }: { findings: Finding[] }) {
               </p>
             )}
             {state === "error" && (
-              <p className="bg-pencil-wash text-pencil flex items-start gap-2 rounded-lg px-3 py-2.5 text-sm">
+              <p className="bg-risk-wash text-risk flex items-start gap-2 rounded-lg px-3 py-2.5 text-sm">
                 <TriangleAlertIcon className="mt-0.5 size-4 shrink-0" />
                 <span>
                   The audit engine isn&apos;t answering. Start it with{" "}
@@ -229,7 +229,7 @@ export function WorkpaperView({ findings }: { findings: Finding[] }) {
               </p>
             )}
             {state === "done" && (
-              <p className="text-ledger flex items-center gap-2 text-sm">
+              <p className="text-positive flex items-center gap-2 text-sm">
                 <CircleCheckIcon className="size-4" /> Downloaded. Check your Downloads folder.
               </p>
             )}

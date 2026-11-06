@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Area, Bar, BarChart, CartesianGrid, Cell, ComposedChart, XAxis, YAxis } from "recharts";
 import {
   Card,
@@ -17,66 +17,50 @@ import {
   type ChartConfig,
 } from "@/components/ui/chart";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { money, type Finding } from "@/lib/format";
+import { money, type Flagged } from "@/lib/format";
 
 const areaConfig = {
-  flagged: { label: "Flagged", color: "var(--ink)" },
+  flagged: { label: "Flagged", color: "var(--navy)" },
 } satisfies ChartConfig;
 
 const monthConfig = {
   disbursed: { label: "Cash paid out", color: "var(--graphite)" },
-  flagged: { label: "Flagged", color: "var(--pencil)" },
+  flagged: { label: "Flagged", color: "var(--risk)" },
 } satisfies ChartConfig;
 
 const short = (n: number) => (n >= 1000 ? `$${Math.round(n / 1000)}K` : `$${n}`);
 
 export function ExceptionsChart({
-  findings,
+  flagged,
   monthly,
   area,
   onArea,
 }: {
-  findings: Finding[];
+  flagged: Flagged;
   monthly: { month: string; amount: number }[];
   area: string | null;
   onArea: (a: string | null) => void;
 }) {
   const [mode, setMode] = useState<"area" | "month">("area");
 
-  const byArea = useMemo(() => {
-    const m = new Map<string, { area: string; flagged: number; count: number }>();
-    for (const f of findings) {
-      const r = m.get(f.area) ?? { area: f.area, flagged: 0, count: 0 };
-      r.flagged += f.amount;
-      r.count += 1;
-      m.set(f.area, r);
-    }
-    return [...m.values()].sort((a, b) => b.flagged - a.flagged);
-  }, [findings]);
-
-  const byMonth = useMemo(() => {
-    const flagged = new Map<string, number>();
-    for (const f of findings)
-      if (f.date)
-        flagged.set(f.date.slice(0, 7), (flagged.get(f.date.slice(0, 7)) ?? 0) + f.amount);
-    return monthly.map((m) => ({
-      month: new Date(m.month + "-01T00:00:00").toLocaleDateString("en-US", { month: "short" }),
-      disbursed: Math.round(m.amount),
-      flagged: Math.round(flagged.get(m.month) ?? 0),
-    }));
-  }, [findings, monthly]);
+  const byArea = flagged.by_area.map((d) => ({ area: d.area, flagged: d.value, count: d.count }));
+  const byMonth = monthly.map((m) => ({
+    month: new Date(m.month + "-01T00:00:00").toLocaleDateString("en-US", { month: "short" }),
+    disbursed: Math.round(m.amount),
+    flagged: Math.round(flagged.by_month[m.month] ?? 0),
+  }));
 
   return (
     <Card className="@container/card rounded-[10px] shadow-none">
       <CardHeader>
         <CardTitle className="font-title text-lg">
-          {mode === "area" ? "Where the Risk Is" : "Flagged Against Cash Paid Out"}
+          {mode === "area" ? "Flagged Amounts by Audit Area" : "Flagged Amounts by Month"}
         </CardTitle>
         <CardDescription>
           {mode === "area"
             ? area
               ? `Showing ${area}. Click the bar again to show everything.`
-              : "Flagged amount by audit area. Click a bar to filter the exceptions."
+              : "Total value of flagged transactions by audit area. Select a bar to view related exceptions."
             : "Monthly disbursements for the fiscal year, with flagged amounts on top."}
         </CardDescription>
         <CardAction>

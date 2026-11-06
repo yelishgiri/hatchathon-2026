@@ -639,6 +639,48 @@
       "flagged": 1
     }
   ],
+  "flagged": {
+    "value": 79369.25,
+    "items": 10,
+    "high": 78577.07,
+    "medium": 792.18,
+    "by_area": [
+      {
+        "area": "Journal entries",
+        "value": 43695.85,
+        "count": 6
+      },
+      {
+        "area": "Cash disbursements",
+        "value": 19226.22,
+        "count": 4
+      },
+      {
+        "area": "Vendors",
+        "value": 13805.0,
+        "count": 2
+      },
+      {
+        "area": "Budget",
+        "value": 5519.84,
+        "count": 1
+      },
+      {
+        "area": "Bank",
+        "value": 2642.18,
+        "count": 3
+      }
+    ],
+    "by_month": {
+      "2026-02": 1386.42,
+      "2026-03": 25612.18,
+      "2026-04": 180.0,
+      "2026-05": 2914.8,
+      "2026-06": 14925.0,
+      "2026-07": 1850.0,
+      "2026-09": 18695.85
+    }
+  },
   "budget_over": [
     {
       "code": "20-5500",

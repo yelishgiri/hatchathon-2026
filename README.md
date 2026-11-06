@@ -8,7 +8,7 @@ Built for the VOXO Hatchathon 2026 Legacy Tech track, for the small CPA firms
 that audit Mississippi towns every year.
 
 <p>
-  <img src="documentation/images/overview.jpg" alt="The overview with summary cards, flagged amount by audit area and the exceptions table" width="49%" />
+  <img src="documentation/images/overview.jpg" alt="The overview with the summary panel, flagged amount by audit area and the exceptions table" width="49%" />
   <img src="documentation/images/detail.jpg" alt="An exception open beside the table, with its source records and disposition buttons" width="49%" />
 </p>
 

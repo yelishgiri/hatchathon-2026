@@ -50,6 +50,7 @@ export type Engagement = {
     pct: number;
   }[];
   monthly: { month: string; amount: number }[];
+  flagged: Flagged;
   rec_detail: RecDetail[];
   budget: BudgetLine[];
   gl: LedgerLine[];
@@ -154,4 +155,13 @@ export type LedgerLine = {
   credit: number;
   user: string;
   entered: string;
+};
+
+export type Flagged = {
+  value: number;
+  items: number;
+  high: number;
+  medium: number;
+  by_area: { area: string; value: number; count: number }[];
+  by_month: Record<string, number>;
 };
