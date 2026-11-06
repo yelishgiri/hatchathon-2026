@@ -23,7 +23,7 @@ import {
 import { cn } from "@/lib/utils";
 import { engagement as e, money, type BudgetLine } from "@/lib/engagement";
 
-export const metadata: Metadata = { title: "Budget vs Actual" };
+export const metadata: Metadata = { title: "Budget vs. Actual" };
 
 const OVER = 1.1; // the engine flags spending above 110% of the adopted budget
 
@@ -37,15 +37,15 @@ export default function BudgetPage() {
 
   return (
     <PageFrame
-      title="Budget vs actual"
-      heading="Budget vs Actual"
+      title="Budget vs. Actual"
+      heading="Budget vs. Actual"
       description="Expenditures by line against the budget the board adopted. Mississippi towns may not spend past an adopted line without amending it."
     >
       <div className="grid grid-cols-1 gap-4 px-4 *:data-[slot=card]:rounded-[10px] *:data-[slot=card]:shadow-none lg:px-6 @3xl/main:grid-cols-3">
         <Card>
           <CardHeader>
             <CardDescription>Adopted Budget</CardDescription>
-            <CardTitle className="font-strong text-2xl font-bold tabular-nums">
+            <CardTitle className="font-strong text-2xl font-semibold tabular-nums">
               {money(total)}
             </CardTitle>
           </CardHeader>
@@ -57,7 +57,7 @@ export default function BudgetPage() {
         <Card>
           <CardHeader>
             <CardDescription>Spent</CardDescription>
-            <CardTitle className="font-strong text-2xl font-bold tabular-nums">
+            <CardTitle className="font-strong text-2xl font-semibold tabular-nums">
               {money(actual)}
             </CardTitle>
             <CardAction>
@@ -74,14 +74,14 @@ export default function BudgetPage() {
             <CardDescription>Lines Over Budget</CardDescription>
             <CardTitle
               className={cn(
-                "font-strong text-2xl font-bold tabular-nums",
-                over.length && "text-pencil",
+                "font-strong text-2xl font-semibold tabular-nums",
+                over.length && "text-risk",
               )}
             >
               {over.length}
             </CardTitle>
             <CardAction>
-              <Badge variant="outline" className={over.length ? "text-pencil" : "text-ledger"}>
+              <Badge variant="outline" className={over.length ? "text-risk" : "text-positive"}>
                 {over.length ? <TriangleAlertIcon /> : <CircleCheckIcon />}
                 {over.length ? "Needs amendment" : "All within"}
               </Badge>
@@ -169,13 +169,13 @@ function Row({ b }: { b: BudgetLine }) {
       <TableCell className="text-muted-foreground pl-4 tabular-nums">{b.code}</TableCell>
       <TableCell className={cn(isOver && "font-medium")}>{b.account}</TableCell>
       <TableCell className="text-right tabular-nums">{money(b.budget)}</TableCell>
-      <TableCell className={cn("text-right tabular-nums", isOver && "text-pencil")}>
+      <TableCell className={cn("text-right tabular-nums", isOver && "text-risk")}>
         {money(b.actual)}
       </TableCell>
       <TableCell
         className={cn(
           "text-right tabular-nums",
-          b.variance < 0 ? "text-pencil" : "text-muted-foreground",
+          b.variance < 0 ? "text-risk" : "text-muted-foreground",
         )}
       >
         {money(b.variance)}
@@ -186,7 +186,7 @@ function Row({ b }: { b: BudgetLine }) {
             <span
               className={cn(
                 "absolute inset-y-0 left-0 rounded-full",
-                isOver ? "bg-pencil" : pct >= 1 ? "bg-amber-ink/80" : "bg-foreground/60",
+                isOver ? "bg-risk" : pct >= 1 ? "bg-warn/80" : "bg-foreground/60",
               )}
               style={{ width: `${Math.min(pct, 1) * 100}%` }}
             />
@@ -194,7 +194,7 @@ function Row({ b }: { b: BudgetLine }) {
           <span
             className={cn(
               "w-12 text-right text-sm tabular-nums",
-              isOver ? "text-pencil font-semibold" : "text-muted-foreground",
+              isOver ? "text-risk font-semibold" : "text-muted-foreground",
             )}
           >
             {Math.round(pct * 100)}%

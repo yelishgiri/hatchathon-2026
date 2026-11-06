@@ -103,7 +103,7 @@ export function BankRecs({ recs, findings }: { recs: RecDetail[]; findings: Find
               <Card
                 className={cn(
                   "hover:ring-foreground/25 rounded-[10px] shadow-none transition-shadow",
-                  i === active && "ring-foreground hover:ring-foreground ring-2",
+                  i === active && "ring-navy hover:ring-navy ring-2",
                 )}
               >
                 <CardHeader>
@@ -111,11 +111,11 @@ export function BankRecs({ recs, findings }: { recs: RecDetail[]; findings: Find
                     <LandmarkIcon className="size-4" />
                     {a.name} ••{a.last4}
                   </CardDescription>
-                  <CardTitle className="font-strong text-2xl font-bold tabular-nums">
+                  <CardTitle className="font-strong text-2xl font-semibold tabular-nums">
                     {money(x.bank)}
                   </CardTitle>
                   <CardAction>
-                    <Badge variant="outline" className={ok ? "text-ledger" : "text-pencil"}>
+                    <Badge variant="outline" className={ok ? "text-positive" : "text-risk"}>
                       {ok ? <CircleCheckIcon /> : <TriangleAlertIcon />}
                       {ok ? "Ties out" : money(x.unexplained)}
                     </Badge>
@@ -165,7 +165,7 @@ export function BankRecs({ recs, findings }: { recs: RecDetail[]; findings: Find
             <div
               className={cn(
                 "mt-6 flex items-center justify-between rounded-lg px-4 py-3",
-                tied ? "bg-ledger-wash text-ledger" : "bg-pencil-wash text-pencil",
+                tied ? "bg-positive-wash text-positive" : "bg-risk-wash text-risk",
               )}
             >
               <span className="flex items-center gap-2 text-sm font-semibold">
@@ -178,7 +178,7 @@ export function BankRecs({ recs, findings }: { recs: RecDetail[]; findings: Find
                   ? "Adjusted balances agree. Every difference is explained."
                   : "Unexplained difference"}
               </span>
-              <span className="font-strong text-lg font-bold tabular-nums">
+              <span className="font-strong text-lg font-semibold tabular-nums">
                 {money(Math.abs(r.unexplained))}
               </span>
             </div>
@@ -204,17 +204,9 @@ export function BankRecs({ recs, findings }: { recs: RecDetail[]; findings: Find
               {list.map((i, n) => (
                 <TableRow key={n} className="h-11">
                   <TableCell className="pl-4">
-                    <Badge
-                      variant="outline"
-                      className={cn(
-                        "px-1.5",
-                        i.flagged
-                          ? "bg-pencil-wash text-pencil border-transparent"
-                          : "text-muted-foreground",
-                      )}
-                    >
+                    <span className={i.flagged ? "text-risk font-medium" : "text-muted-foreground"}>
                       {i.kind}
-                    </Badge>
+                    </span>
                   </TableCell>
                   <TableCell className="text-muted-foreground whitespace-nowrap tabular-nums">
                     {fmtDate(i.date)}
@@ -301,12 +293,12 @@ function Line({
       className={cn("flex items-center justify-between px-3 py-2.5 text-sm", total && "bg-muted")}
     >
       <dt
-        className={cn(strong ? "font-semibold" : "text-muted-foreground", flagged && "text-pencil")}
+        className={cn(strong ? "font-semibold" : "text-muted-foreground", flagged && "text-risk")}
       >
         {!strong && <span className="text-faint mr-2">{value < 0 ? "Less" : "Add"}</span>}
         {label}
       </dt>
-      <dd className={cn("tabular-nums", strong && "font-semibold", flagged && "text-pencil")}>
+      <dd className={cn("tabular-nums", strong && "font-semibold", flagged && "text-risk")}>
         {value === 0 && !strong ? <span className="text-faint">None</span> : money(value)}
       </dd>
     </div>

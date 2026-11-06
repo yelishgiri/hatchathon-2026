@@ -30,12 +30,12 @@ import {
   FlagIcon,
   PencilLineIcon,
   SearchIcon,
+  ShieldAlertIcon,
   XIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ExceptionsChart } from "@/components/exceptions-chart";
-import { Money, PencilMark } from "@/components/marks";
-import { Badge } from "@/components/ui/badge";
+import { Money } from "@/components/marks";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -65,23 +65,39 @@ import {
 } from "@/components/ui/table";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DISPOSITIONS, useDispositions, type Status } from "@/lib/dispositions";
-import { triageOrder, type Evidence, type Finding } from "@/lib/format";
+import { triageOrder, type Evidence, type Finding, type Flagged } from "@/lib/format";
 
 /* ------------------------------------------------------------------ dispositions */
 export function StatusIcon({ s }: { s: Status }) {
-  if (s === "Cleared") return <CircleCheckIcon className="fill-ledger text-white" />;
-  if (s === "Proposed adjustment") return <PencilLineIcon className="text-sky" />;
-  if (s === "Report as finding") return <FlagIcon className="text-pencil" />;
+  if (s === "Cleared") return <CircleCheckIcon className="fill-positive text-white" />;
+  if (s === "Proposed adjustment") return <PencilLineIcon className="text-blue" />;
+  if (s === "Report as finding") return <FlagIcon className="text-risk" />;
   if (s === "Passed") return <CircleMinusIcon className="text-muted-foreground" />;
   return <CircleDashedIcon className="text-muted-foreground" />;
 }
 
-const SEV_STYLE = {
-  High: "border-transparent bg-pencil-wash text-pencil",
-  Medium: "border-transparent bg-amber-wash text-amber-ink",
-  Low: "border-transparent bg-muted text-muted-foreground",
-} as const;
 const SEV_RANK = { High: 0, Medium: 1, Low: 2 } as const;
+
+// Signal bars, like a priority icon: three for High, two for Medium, one for Low. Only the
+// bars carry color, so a column of severities stays calm to read.
+function Severity({ level }: { level: Finding["severity"] }) {
+  const lit = 3 - SEV_RANK[level];
+  const color = level === "High" ? "bg-risk" : level === "Medium" ? "bg-warn" : "bg-faint";
+  return (
+    <span className="inline-flex items-center gap-2">
+      <span className="flex h-3 items-end gap-[2px]" aria-hidden>
+        {[0.45, 0.72, 1].map((h, i) => (
+          <span
+            key={h}
+            className={cn("w-[3px] rounded-[1px]", i < lit ? color : "bg-[rgb(15_23_42/0.12)]")}
+            style={{ height: `${h * 100}%` }}
+          />
+        ))}
+      </span>
+      {level}
+    </span>
+  );
+}
 
 type View = "all" | "high" | "fraud" | "open" | "done";
 
@@ -94,7 +110,7 @@ function fmtDate(d: string) {
   });
 }
 
-// The page header is a server component, so its "Start review" button reaches the table
+// The page header is a server component, so its "Review exceptions" button reaches the table
 // through a window event rather than shared state.
 export const START_REVIEW_EVENT = "auditbridge:start-review";
 
@@ -102,11 +118,13 @@ export const START_REVIEW_EVENT = "auditbridge:start-review";
 export function ExceptionsWorkspace({
   findings,
   monthly,
+  flagged,
   showChart = true,
   pageSize = 10,
 }: {
   findings: Finding[];
   monthly: { month: string; amount: number }[];
+  flagged?: Flagged;
   showChart?: boolean;
   pageSize?: number;
 }) {
@@ -182,8 +200,9 @@ export function ExceptionsWorkspace({
             <span className="text-muted-foreground w-14 shrink-0 tabular-nums">{f.ref}</span>
             <span className="truncate font-medium">{f.headline}</span>
             {f.fraud && (
-              <span title="Fraud indicator" className="shrink-0">
-                <PencilMark severity="High" className="size-3.5" />
+              <span className="text-muted-foreground ml-auto inline-flex shrink-0 items-center gap-1 pl-2 text-[13px]">
+                <ShieldAlertIcon className="size-3.5" />
+                Potential fraud
               </span>
             )}
           </span>
@@ -192,28 +211,20 @@ export function ExceptionsWorkspace({
       {
         accessorKey: "area",
         header: "Area",
-        size: 168,
-        cell: ({ getValue }) => (
-          <Badge variant="outline" className="text-muted-foreground px-1.5">
-            {getValue<string>()}
-          </Badge>
-        ),
+        size: 150,
+        cell: ({ getValue }) => <span className="text-muted-foreground">{getValue<string>()}</span>,
       },
       {
         accessorKey: "severity",
         header: "Severity",
-        size: 104,
+        size: 100,
         sortingFn: (a, b) => SEV_RANK[a.original.severity] - SEV_RANK[b.original.severity],
-        cell: ({ row: { original: f } }) => (
-          <Badge variant="outline" className={cn("px-1.5", SEV_STYLE[f.severity])}>
-            {f.severity}
-          </Badge>
-        ),
+        cell: ({ row: { original: f } }) => <Severity level={f.severity} />,
       },
       {
         accessorKey: "date",
         header: "Date",
-        size: 120,
+        size: 116,
         cell: ({ getValue }) => {
           const d = fmtDate(getValue<string>());
           return (
@@ -226,7 +237,7 @@ export function ExceptionsWorkspace({
       {
         accessorKey: "amount",
         header: () => <span className="block text-right">Amount</span>,
-        size: 124,
+        size: 120,
         cell: ({ getValue }) => {
           const v = getValue<number>();
           return (
@@ -244,14 +255,14 @@ export function ExceptionsWorkspace({
         id: "status",
         accessorFn: (f) => statusOf(f.ref),
         header: "Status",
-        size: 184,
+        size: 196,
         cell: ({ getValue }) => {
           const s = getValue<Status>();
           return (
-            <Badge variant="outline" className="text-muted-foreground px-1.5">
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap [&_svg]:size-4 [&_svg]:translate-y-px">
               <StatusIcon s={s} />
               {s}
-            </Badge>
+            </span>
           );
         },
       },
@@ -259,13 +270,17 @@ export function ExceptionsWorkspace({
         id: "actions",
         enableSorting: false,
         enableHiding: false,
-        size: 48,
+        size: 44,
         cell: ({ row: { original: f } }) => (
           <span onClick={(e) => e.stopPropagation()} className="flex justify-end">
             <DropdownMenu>
               <DropdownMenuTrigger
                 render={
-                  <Button variant="ghost" size="icon" className="text-muted-foreground size-8" />
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="text-muted-foreground size-8 opacity-0 group-hover/row:opacity-100 group-data-[active]/row:opacity-100 focus-visible:opacity-100 aria-expanded:opacity-100"
+                  />
                 }
               >
                 <EllipsisVerticalIcon />
@@ -398,7 +413,7 @@ export function ExceptionsWorkspace({
   const views: { id: View; label: string }[] = [
     { id: "all", label: "All" },
     { id: "high", label: "High severity" },
-    { id: "fraud", label: "Fraud indicators" },
+    { id: "fraud", label: "Potential fraud indicators" },
     { id: "open", label: "Open" },
     { id: "done", label: "Dispositioned" },
   ];
@@ -406,10 +421,10 @@ export function ExceptionsWorkspace({
 
   return (
     <>
-      {showChart && (
+      {showChart && flagged && (
         <div className="px-4 lg:px-6">
           <ExceptionsChart
-            findings={findings}
+            flagged={flagged}
             monthly={monthly}
             area={area}
             onArea={(a) => {
@@ -429,10 +444,13 @@ export function ExceptionsWorkspace({
         className="w-full flex-col justify-start gap-4"
       >
         <div className="flex flex-wrap items-center justify-between gap-3 px-4 lg:px-6">
-          <TabsList className="**:data-[slot=badge]:bg-muted-foreground/20 bg-[rgb(0_0_0/0.05)] **:data-[slot=badge]:size-5 **:data-[slot=badge]:rounded-full **:data-[slot=badge]:px-1 **:data-[slot=badge]:tabular-nums">
+          <TabsList className="bg-[rgb(15_23_42/0.05)]">
             {views.map((v) => (
               <TabsTrigger key={v.id} value={v.id}>
-                {v.label} <Badge variant="secondary">{counts[v.id]}</Badge>
+                {v.label}
+                <span className="text-muted-foreground font-normal tabular-nums">
+                  {counts[v.id]}
+                </span>
               </TabsTrigger>
             ))}
           </TabsList>
@@ -528,7 +546,10 @@ export function ExceptionsWorkspace({
                     {hg.headers.map((h) => {
                       const dir = h.column.getIsSorted();
                       return (
-                        <TableHead key={h.id} className="first:pl-3">
+                        <TableHead
+                          key={h.id}
+                          className={cn("first:pl-3", h.column.id === "status" && "pl-6")}
+                        >
                           {h.column.getCanSort() ? (
                             <button
                               onClick={h.column.getToggleSortingHandler()}
@@ -563,19 +584,26 @@ export function ExceptionsWorkspace({
                       <TableRow
                         key={row.id}
                         data-state={row.getIsSelected() ? "selected" : undefined}
+                        data-active={idx === cursor || openRef === row.original.ref || undefined}
                         onClick={() => {
                           setCursor(idx);
                           setOpenRef(row.original.ref);
                         }}
                         onMouseEnter={() => setCursor(idx)}
                         className={cn(
-                          "h-12 cursor-pointer",
+                          "group/row h-12 cursor-pointer",
                           idx === cursor && "bg-muted/50",
-                          openRef === row.original.ref && "bg-sky/10 hover:bg-sky/10",
+                          openRef === row.original.ref && "bg-blue/10 hover:bg-blue/10",
                         )}
                       >
                         {row.getVisibleCells().map((cell) => (
-                          <TableCell key={cell.id} className="overflow-hidden first:pl-3">
+                          <TableCell
+                            key={cell.id}
+                            className={cn(
+                              "overflow-hidden first:pl-3",
+                              cell.column.id === "status" && "pl-6",
+                            )}
+                          >
                             {flexRender(cell.column.columnDef.cell, cell.getContext())}
                           </TableCell>
                         ))}
@@ -603,90 +631,81 @@ export function ExceptionsWorkspace({
               </span>
               <span className="bg-muted h-1.5 w-24 overflow-hidden rounded-full">
                 <span
-                  className="bg-ledger block h-full transition-[width]"
+                  className="bg-positive block h-full transition-[width]"
                   style={{ width: `${(done / findings.length) * 100}%` }}
                 />
               </span>
-              <span className="ml-3 hidden items-center gap-3 xl:flex">
-                <span>
-                  <Kbd>J</Kbd> <Kbd>K</Kbd> move
-                </span>
-                <span>
-                  <Kbd>X</Kbd> select
-                </span>
-                <span>
-                  <Kbd>1</Kbd>–<Kbd>4</Kbd> disposition
-                </span>
-              </span>
             </div>
-            <div className="flex w-full items-center gap-8 lg:w-fit">
-              <div className="hidden items-center gap-2 lg:flex">
-                <span className="text-sm font-medium">Rows per page</span>
-                <Select
-                  value={`${pagination.pageSize}`}
-                  onValueChange={(v) => v && setPagination({ pageIndex: 0, pageSize: Number(v) })}
-                  items={[10, 20, 50].map((n) => ({ label: `${n}`, value: `${n}` }))}
-                >
-                  <SelectTrigger size="sm" className="w-20" aria-label="Rows per page">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent side="top">
-                    <SelectGroup>
-                      {[10, 20, 50].map((n) => (
-                        <SelectItem key={n} value={`${n}`}>
-                          {n}
-                        </SelectItem>
-                      ))}
-                    </SelectGroup>
-                  </SelectContent>
-                </Select>
+            {table.getPageCount() > 1 && (
+              <div className="flex w-full items-center gap-8 lg:w-fit">
+                <div className="hidden items-center gap-2 lg:flex">
+                  <span className="text-sm font-medium">Rows per page</span>
+                  <Select
+                    value={`${pagination.pageSize}`}
+                    onValueChange={(v) => v && setPagination({ pageIndex: 0, pageSize: Number(v) })}
+                    items={[10, 20, 50].map((n) => ({ label: `${n}`, value: `${n}` }))}
+                  >
+                    <SelectTrigger size="sm" className="w-20" aria-label="Rows per page">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent side="top">
+                      <SelectGroup>
+                        {[10, 20, 50].map((n) => (
+                          <SelectItem key={n} value={`${n}`}>
+                            {n}
+                          </SelectItem>
+                        ))}
+                      </SelectGroup>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="flex w-fit items-center justify-center text-sm font-medium tabular-nums">
+                  Page {pagination.pageIndex + 1} of {Math.max(1, table.getPageCount())}
+                </div>
+                <div className="ml-auto flex items-center gap-2 lg:ml-0">
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    className="hidden size-8 lg:flex"
+                    onClick={() => table.setPageIndex(0)}
+                    disabled={!table.getCanPreviousPage()}
+                  >
+                    <span className="sr-only">First page</span>
+                    <ChevronsLeftIcon />
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    className="size-8"
+                    onClick={() => table.previousPage()}
+                    disabled={!table.getCanPreviousPage()}
+                  >
+                    <span className="sr-only">Previous page</span>
+                    <ChevronLeftIcon />
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    className="size-8"
+                    onClick={() => table.nextPage()}
+                    disabled={!table.getCanNextPage()}
+                  >
+                    <span className="sr-only">Next page</span>
+                    <ChevronRightIcon />
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    className="hidden size-8 lg:flex"
+                    onClick={() => table.setPageIndex(table.getPageCount() - 1)}
+                    disabled={!table.getCanNextPage()}
+                  >
+                    <span className="sr-only">Last page</span>
+                    <ChevronsRightIcon />
+                  </Button>
+                </div>
               </div>
-              <div className="flex w-fit items-center justify-center text-sm font-medium tabular-nums">
-                Page {pagination.pageIndex + 1} of {Math.max(1, table.getPageCount())}
-              </div>
-              <div className="ml-auto flex items-center gap-2 lg:ml-0">
-                <Button
-                  variant="outline"
-                  size="icon"
-                  className="hidden size-8 lg:flex"
-                  onClick={() => table.setPageIndex(0)}
-                  disabled={!table.getCanPreviousPage()}
-                >
-                  <span className="sr-only">First page</span>
-                  <ChevronsLeftIcon />
-                </Button>
-                <Button
-                  variant="outline"
-                  size="icon"
-                  className="size-8"
-                  onClick={() => table.previousPage()}
-                  disabled={!table.getCanPreviousPage()}
-                >
-                  <span className="sr-only">Previous page</span>
-                  <ChevronLeftIcon />
-                </Button>
-                <Button
-                  variant="outline"
-                  size="icon"
-                  className="size-8"
-                  onClick={() => table.nextPage()}
-                  disabled={!table.getCanNextPage()}
-                >
-                  <span className="sr-only">Next page</span>
-                  <ChevronRightIcon />
-                </Button>
-                <Button
-                  variant="outline"
-                  size="icon"
-                  className="hidden size-8 lg:flex"
-                  onClick={() => table.setPageIndex(table.getPageCount() - 1)}
-                  disabled={!table.getCanNextPage()}
-                >
-                  <span className="sr-only">Last page</span>
-                  <ChevronsRightIcon />
-                </Button>
-              </div>
-            </div>
+            )}
           </div>
         </div>
       </Tabs>
@@ -731,16 +750,21 @@ function DetailPanel({
     >
       <header className="flex items-start gap-3 border-b px-6 py-5">
         <div className="min-w-0 flex-1">
-          <p className="text-muted-foreground flex items-center gap-2 text-sm">
+          <p className="text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
             <span className="tabular-nums">{f.ref}</span>
-            <Badge variant="outline" className={cn("px-1.5", SEV_STYLE[f.severity])}>
-              {f.severity}
-            </Badge>
-            {f.fraud && <span className="text-pencil">Fraud indicator</span>}
-            <Badge variant="outline" className="text-muted-foreground ml-1 px-1.5">
+            <span className="text-foreground">
+              <Severity level={f.severity} />
+            </span>
+            {f.fraud && (
+              <span className="inline-flex items-center gap-1">
+                <ShieldAlertIcon className="size-3.5" />
+                Potential fraud indicator
+              </span>
+            )}
+            <span className="inline-flex items-center gap-1.5 [&_svg]:size-3.5">
               <StatusIcon s={status} />
               {status}
-            </Badge>
+            </span>
           </p>
           <h2 className="font-title mt-3 text-xl leading-snug text-pretty">{f.headline}</h2>
           <p className="text-muted-foreground mt-1 text-sm text-pretty">{f.subject}</p>
@@ -803,7 +827,7 @@ function DetailPanel({
                 <TableBody>
                   {gl.map((r, i) => (
                     <TableRow key={i} className="tabular-nums" title={r.memo}>
-                      <TableCell className="text-sky">{r.row}</TableCell>
+                      <TableCell className="text-blue">{r.row}</TableCell>
                       <TableCell className="text-muted-foreground">{r.date}</TableCell>
                       <TableCell className="max-w-[170px] truncate">{r.entry}</TableCell>
                       <TableCell className="text-muted-foreground">{r.account}</TableCell>

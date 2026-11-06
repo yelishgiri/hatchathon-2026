@@ -35,14 +35,14 @@ export function AskBar() {
   return (
     <div className="pointer-events-none sticky bottom-0 z-10 px-6 pt-4 pb-6 md:px-10">
       <form
-        className="border-rule-strong bg-card focus-within:border-sky pointer-events-auto mx-auto flex h-12 max-w-[560px] items-center gap-3 rounded-full border px-5 shadow-[0_1px_2px_rgba(13,17,23,.05),0_10px_28px_-14px_rgba(13,17,23,.25)]"
+        className="border-rule-strong bg-card focus-within:border-blue pointer-events-auto mx-auto flex h-12 max-w-[560px] items-center gap-3 rounded-full border px-5 shadow-[0_1px_2px_rgba(13,17,23,.05),0_10px_28px_-14px_rgba(13,17,23,.25)]"
         onSubmit={(e) => {
           e.preventDefault();
           const q = ref.current?.value.trim();
           if (q) router.push(`/ledger?q=${encodeURIComponent(q)}`);
         }}
       >
-        <SparklesIcon className="text-sky size-4 shrink-0" strokeWidth={1.75} />
+        <SparklesIcon className="text-blue size-4 shrink-0" strokeWidth={1.75} />
         <label className="sr-only" htmlFor="ask">
           Ask the ledger
         </label>

@@ -11,7 +11,7 @@ export function StartReviewButton() {
       onClick={() => window.dispatchEvent(new Event(START_REVIEW_EVENT))}
     >
       <PlayIcon data-icon="inline-start" className="fill-current" />
-      Start review
+      Review exceptions
     </Button>
   );
 }

@@ -133,9 +133,9 @@ export function LedgerView({ lines }: { lines: LedgerLine[] }) {
                 e.preventDefault();
                 void run(q);
               }}
-              className="bg-background focus-within:border-sky flex h-11 items-center gap-3 rounded-lg border px-3"
+              className="bg-background focus-within:border-blue flex h-11 items-center gap-3 rounded-lg border px-3"
             >
-              <SparklesIcon className="text-sky size-4" />
+              <SparklesIcon className="text-blue size-4" />
               <label htmlFor="ledger-ask" className="sr-only">
                 Question
               </label>
@@ -172,7 +172,7 @@ export function LedgerView({ lines }: { lines: LedgerLine[] }) {
             </div>
 
             {state === "error" && (
-              <p className="bg-pencil-wash text-pencil flex items-start gap-2 rounded-lg px-3 py-2.5 text-sm">
+              <p className="bg-risk-wash text-risk flex items-start gap-2 rounded-lg px-3 py-2.5 text-sm">
                 <TriangleAlertIcon className="mt-0.5 size-4 shrink-0" />
                 <span>
                   The audit engine isn&apos;t answering. Start it from the repo with{" "}
@@ -292,7 +292,7 @@ function FullLedger({ lines }: { lines: LedgerLine[] }) {
     <div className="flex flex-col gap-3 px-4 lg:px-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h3 className="text-sm font-semibold">General Ledger</h3>
+          <h3 className="text-sm font-semibold">All Postings</h3>
           <p className="text-muted-foreground text-sm">
             {lines.length.toLocaleString()} postings from the QuickBooks Desktop export. Row numbers
             match the original file.

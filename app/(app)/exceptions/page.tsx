@@ -13,7 +13,7 @@ export default function ExceptionsPage() {
     <PageFrame
       title="Exceptions"
       heading="Exceptions"
-      description={`${e.findings.length} flagged by ${e.tests_run.length} tests. ${fraud} are fraud indicators and need review at any amount.`}
+      description={`${e.findings.length} flagged by ${e.tests_run.length} tests. ${fraud} are potential fraud indicators, reviewed at any amount.`}
       action={<StartReviewButton />}
     >
       <Suspense>

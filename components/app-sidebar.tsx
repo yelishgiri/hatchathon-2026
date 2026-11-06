@@ -46,11 +46,11 @@ export function AppSidebar({
   const work: Item[] = [
     { title: "Overview", url: "/", icon: <LayoutDashboardIcon /> },
     { title: "Exceptions", url: "/exceptions", icon: <FlagIcon />, badge: openExceptions },
-    { title: "Bank reconciliation", url: "/bank", icon: <LandmarkIcon /> },
-    { title: "Budget vs actual", url: "/budget", icon: <ScaleIcon /> },
+    { title: "Bank Reconciliations", url: "/bank", icon: <LandmarkIcon /> },
+    { title: "Budget vs. Actual", url: "/budget", icon: <ScaleIcon /> },
   ];
   const records: Item[] = [
-    { title: "Ledger", url: "/ledger", icon: <BookOpenTextIcon /> },
+    { title: "General Ledger", url: "/ledger", icon: <BookOpenTextIcon /> },
     { title: "Workpaper", url: "/workpaper", icon: <FileSpreadsheetIcon /> },
   ];
 
@@ -70,7 +70,7 @@ export function AppSidebar({
                 <span>{item.title}</span>
               </SidebarMenuButton>
               {item.badge !== undefined && item.badge > 0 && (
-                <SidebarMenuBadge className="bg-pencil-wash text-pencil">
+                <SidebarMenuBadge className="text-risk font-semibold">
                   {item.badge}
                 </SidebarMenuBadge>
               )}
@@ -110,7 +110,7 @@ export function AppSidebar({
               <SidebarMenuItem>
                 <SidebarMenuButton render={<a href="/workpaper#settings" />}>
                   <SettingsIcon />
-                  <span>Engagement settings</span>
+                  <span>Engagement Settings</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
@@ -118,7 +118,7 @@ export function AppSidebar({
                   onClick={() => window.dispatchEvent(new Event("auditbridge:shortcuts"))}
                 >
                   <HelpCircleIcon />
-                  <span>Keyboard shortcuts</span>
+                  <span>Keyboard Shortcuts</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
             </SidebarMenu>
