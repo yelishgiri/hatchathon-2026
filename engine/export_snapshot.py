@@ -160,6 +160,56 @@ def rec_detail(account, r) -> dict:
     )
 
 
+def flagged_summary(findings) -> dict:
+    """Flagged value with each transaction counted once.
+
+    Several tests can flag the same entry (a $25,000 Sunday journal to revenue trips
+    three), so summing finding amounts overstates what was flagged. Findings that point
+    at the same transactions count once, at the largest amount any test gave them.
+    """
+    rank = {"High": 0, "Medium": 1, "Low": 2}
+    items: dict[tuple, dict] = {}
+    for f in findings:
+        key = tuple(sorted(map(str, f.trans_nos))) or (f.ref,)
+        item = items.setdefault(key, dict(amount=0.0, severity="Low", months=set()))
+        item["amount"] = max(item["amount"], float(f.amount))
+        if rank[f.severity] < rank[item["severity"]]:
+            item["severity"] = f.severity
+        if f.date:
+            item["months"].add(f.date[:7])
+    values = [i for i in items.values() if i["amount"] > 0]
+
+    def total(pred):
+        return round(sum(i["amount"] for i in values if pred(i)), 2)
+
+    months = sorted({m for i in values for m in i["months"]})
+    return dict(
+        value=total(lambda i: True),
+        items=len(values),
+        high=total(lambda i: i["severity"] == "High"),
+        medium=total(lambda i: i["severity"] == "Medium"),
+        by_area=sorted(
+            (
+                area_value(findings, a)
+                for a in sorted({AREAS.get(f.test_id, "Other") for f in findings})
+            ),
+            key=lambda d: -d["value"],
+        ),
+        by_month={m: total(lambda i: m in i["months"]) for m in months},
+    )
+
+
+def area_value(findings, area: str) -> dict:
+    # Within one area each test's own amount counts, so the budget area shows the overrun
+    # rather than the size of the entry that caused it.
+    mine = [f for f in findings if AREAS.get(f.test_id, "Other") == area]
+    best: dict[tuple, float] = {}
+    for f in mine:
+        key = tuple(sorted(map(str, f.trans_nos))) or (f.ref,)
+        best[key] = max(best.get(key, 0.0), float(f.amount))
+    return dict(area=area, value=round(sum(best.values()), 2), count=len(mine))
+
+
 def main() -> None:
     gl, rep = load_general_ledger(DEMO / "general_ledger.csv")
     stmts = [load_bank_statement(f) for f in sorted(glob.glob(str(DEMO / "bank_*.pdf")))]
@@ -238,6 +288,7 @@ def main() -> None:
             )
             for a, r in res.recs.items()
         ],
+        flagged=flagged_summary(res.findings),
         budget_over=over,
         monthly=[dict(month=str(p), amount=round(float(v), 2)) for p, v in monthly.items()],
         rec_detail=[rec_detail(a, r) for a, r in res.recs.items()],
