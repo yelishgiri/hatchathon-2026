@@ -1,0 +1,6 @@
+.next
+node_modules
+docs
+engine
+package-lock.json
+data/magnolia.json
