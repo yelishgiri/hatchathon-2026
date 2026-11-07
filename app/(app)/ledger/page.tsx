@@ -2,11 +2,12 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { LedgerView } from "@/components/ledger-view";
 import { PageFrame } from "@/components/page-frame";
-import { engagement as e } from "@/lib/engagement";
+import { getEngagement } from "@/lib/engagement";
 
 export const metadata: Metadata = { title: "General Ledger" };
 
-export default function LedgerPage() {
+export default async function LedgerPage() {
+  const e = await getEngagement();
   return (
     <PageFrame
       title="General Ledger"

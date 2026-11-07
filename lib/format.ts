@@ -30,6 +30,7 @@ export type BankRec = {
 };
 
 export type Engagement = {
+  id: string;
   client: string;
   state: string;
   fy_start: string;

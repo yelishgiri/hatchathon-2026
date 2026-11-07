@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState, useSyncExternalStore } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import {
   CircleCheckIcon,
@@ -22,6 +22,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { DISPOSITIONS, useDispositions, type Status } from "@/lib/dispositions";
+import { useStoredValue } from "@/lib/stored";
 import { cn } from "@/lib/utils";
 import { money, type Finding } from "@/lib/format";
 
@@ -45,44 +46,12 @@ const SHEETS = [
   ["E", "Tickmarks", "The legend for every tickmark used in the workpaper."],
 ] as const;
 
-const SIGN_KEY = "auditbridge:magnolia:signoff:v1";
 type SignOff = { prepared: string; reviewed: string };
 const NO_SIGN: SignOff = { prepared: "", reviewed: "" };
-const signListeners = new Set<() => void>();
-let signCache: SignOff | null = null;
-
-// Remembered in this browser, like the dispositions.
-function useSignOff(): [SignOff, (s: SignOff) => void] {
-  const value = useSyncExternalStore(
-    (l) => {
-      signListeners.add(l);
-      return () => signListeners.delete(l);
-    },
-    () => {
-      if (!signCache) {
-        try {
-          signCache = { ...NO_SIGN, ...JSON.parse(localStorage.getItem(SIGN_KEY) ?? "{}") };
-        } catch {
-          signCache = NO_SIGN;
-        }
-      }
-      return signCache!;
-    },
-    () => NO_SIGN,
-  );
-  const set = useCallback((s: SignOff) => {
-    signCache = s;
-    try {
-      localStorage.setItem(SIGN_KEY, JSON.stringify(s));
-    } catch {}
-    signListeners.forEach((l) => l());
-  }, []);
-  return [value, set];
-}
 
 export function WorkpaperView({ findings }: { findings: Finding[] }) {
   const { map, statusOf, noteOf, reset } = useDispositions();
-  const [sign, setSign] = useSignOff();
+  const [sign, setSign] = useStoredValue("signoff:v1", NO_SIGN);
   const { prepared, reviewed } = sign;
   const [state, setState] = useState<"idle" | "loading" | "error" | "done">("idle");
 

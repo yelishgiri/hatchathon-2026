@@ -10,9 +10,32 @@
 | Budget vs. Actual    | Every expenditure line by fund against the adopted budget            |
 | General Ledger       | Ask the ledger, and all 962 postings with their source rows          |
 | Workpaper            | Progress, sign-off, items for the report, and the Excel download     |
+| New Engagement       | Upload another client's ledger, statements and lists                 |
 
-Every page reads `data/magnolia.json` at build time, so pages are static.
-Only asking the ledger and downloading the workpaper call the engine.
+Every page shows the engagement the engine holds. `lib/engagement.ts` caches
+it under the `engagement` tag, and an upload or reset expires that tag, so the
+next page shows the new client. When the engine isn't running, pages fall back
+to the bundled `data/magnolia.json` so the demo always opens.
+
+## New engagement
+
+The New Engagement page takes a general ledger export plus any bank statement
+PDFs, vendor list, employee list and adopted budget. Each file is sorted by
+its name (PDFs are statements, "vendor" or "budget" in a name says what it
+is) and can be changed before running. The engine runs all eleven tests and
+reconciles each statement to the cash account ending in the same four digits.
+
+Tests that need a missing file are skipped: without statements the bank page
+says cash wasn't reconciled, and without a budget the budget page says so.
+The engine holds one client at a time in memory; restarting it returns to the
+Magnolia Springs demo, and "Back to the Magnolia Springs demo" does the same.
+
+## Explain for the town clerk
+
+An exception's detail panel can reword it for a part-time town clerk. Claude
+gets only the facts the test found and is told not to add, change or
+calculate numbers or to conclude that fraud occurred. Without
+`ANTHROPIC_API_KEY` on the engine, the button says how to turn it on.
 
 ## Flagged value
 
@@ -49,8 +72,8 @@ returns to the list between items.
 ## Where work is kept
 
 `lib/dispositions.ts` keeps dispositions and notes in `localStorage` under
-`auditbridge:magnolia:dispositions:v1`, and the workpaper page keeps sign-off
-names the same way. Work survives a refresh but stays in one browser; two
+`auditbridge:<engagement>:dispositions:v1`, and the workpaper page keeps
+sign-off names the same way, so each client's review is kept separately. Work survives a refresh but stays in one browser; two
 auditors can't share a review until there is a server to save to.
 
 ## Design

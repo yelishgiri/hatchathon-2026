@@ -29,8 +29,10 @@ import {
   FileTextIcon,
   FlagIcon,
   PencilLineIcon,
+  LoaderIcon,
   SearchIcon,
   ShieldAlertIcon,
+  SparklesIcon,
   XIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -712,6 +714,7 @@ export function ExceptionsWorkspace({
 
       {open && (
         <DetailPanel
+          key={open.ref}
           finding={open}
           status={statusOf(open.ref)}
           note={noteOf(open.ref)}
@@ -741,6 +744,25 @@ function DetailPanel({
   onDisposition: (s: Status) => void;
 }) {
   const gl = f.evidence.filter((e) => e.kind === "GL").map(parseGL);
+  const [clerk, setClerk] = useState<{ state: "idle" | "loading" | "done" | "off"; text: string }>({
+    state: "idle",
+    text: "",
+  });
+  const explain = async () => {
+    setClerk({ state: "loading", text: "" });
+    try {
+      const res = await fetch("/api/explain", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ ref: f.ref, audience: "clerk" }),
+      });
+      const body = await res.json();
+      if (res.ok && body.ai) setClerk({ state: "done", text: body.text });
+      else setClerk({ state: "off", text: typeof body.detail === "string" ? body.detail : "" });
+    } catch {
+      setClerk({ state: "off", text: "The audit engine isn't running." });
+    }
+  };
   const other = f.evidence.filter((e) => e.kind !== "GL");
 
   return (
@@ -791,6 +813,43 @@ function DetailPanel({
         </dl>
 
         <p className="mt-5 text-sm leading-relaxed">{f.explanation}</p>
+
+        <section className="mt-4">
+          {clerk.state === "done" ? (
+            <div className="bg-blue/5 border-blue/20 rounded-lg border p-4">
+              <h3 className="text-blue flex items-center gap-1.5 text-sm font-semibold">
+                <SparklesIcon className="size-4" />
+                For the Town Clerk
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed">{clerk.text}</p>
+              <p className="text-muted-foreground mt-3 text-xs">
+                Reworded by Claude from the facts above. No numbers were added or changed.
+              </p>
+            </div>
+          ) : (
+            <div className="flex flex-wrap items-center gap-3">
+              <Button
+                variant="outline"
+                size="sm"
+                className="bg-card"
+                onClick={explain}
+                disabled={clerk.state === "loading"}
+              >
+                {clerk.state === "loading" ? (
+                  <LoaderIcon className="animate-spin" data-icon="inline-start" />
+                ) : (
+                  <SparklesIcon className="text-blue" data-icon="inline-start" />
+                )}
+                Explain for the town clerk
+              </Button>
+              {clerk.state === "off" && (
+                <span className="text-muted-foreground text-sm">
+                  {clerk.text || "Plain-English rewrites are unavailable right now."}
+                </span>
+              )}
+            </div>
+          )}
+        </section>
 
         {other.length > 0 && (
           <section className="mt-6">

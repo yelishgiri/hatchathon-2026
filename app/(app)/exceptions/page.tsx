@@ -3,11 +3,12 @@ import type { Metadata } from "next";
 import { ExceptionsWorkspace } from "@/components/exceptions-workspace";
 import { PageFrame } from "@/components/page-frame";
 import { StartReviewButton } from "@/components/start-review-button";
-import { engagement as e } from "@/lib/engagement";
+import { getEngagement } from "@/lib/engagement";
 
 export const metadata: Metadata = { title: "Exceptions" };
 
-export default function ExceptionsPage() {
+export default async function ExceptionsPage() {
+  const e = await getEngagement();
   const fraud = e.findings.filter((f) => f.fraud).length;
   return (
     <PageFrame

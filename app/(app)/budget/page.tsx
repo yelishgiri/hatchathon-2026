@@ -2,6 +2,7 @@ import { Fragment } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CircleCheckIcon, TriangleAlertIcon } from "lucide-react";
+import { EmptyState } from "@/components/empty-state";
 import { PageFrame } from "@/components/page-frame";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -21,13 +22,14 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
-import { engagement as e, money, type BudgetLine } from "@/lib/engagement";
+import { getEngagement, money, type BudgetLine } from "@/lib/engagement";
 
 export const metadata: Metadata = { title: "Budget vs. Actual" };
 
 const OVER = 1.1; // the engine flags spending above 110% of the adopted budget
 
-export default function BudgetPage() {
+export default async function BudgetPage() {
+  const e = await getEngagement();
   const lines = e.budget.filter((b) => b.budget > 0);
   const total = lines.reduce((s, b) => s + b.budget, 0);
   const actual = lines.reduce((s, b) => s + b.actual, 0);
@@ -35,11 +37,22 @@ export default function BudgetPage() {
   const funds = [...new Set(lines.map((b) => b.fund))];
   const finding = e.findings.find((f) => f.test_id === "T11");
 
+  if (lines.length === 0) {
+    return (
+      <PageFrame title="Budget vs. Actual" heading="Budget vs. Actual">
+        <EmptyState title="No Adopted Budget">
+          This engagement has no budget file, so spending wasn&apos;t compared with it. Upload the
+          adopted budget as a CSV or Excel file with an account code and an amount for each line.
+        </EmptyState>
+      </PageFrame>
+    );
+  }
+
   return (
     <PageFrame
       title="Budget vs. Actual"
       heading="Budget vs. Actual"
-      description="Expenditures by line against the budget the board adopted. Mississippi towns may not spend past an adopted line without amending it."
+      description="Expenditures by line against the budget the board adopted. A town may not spend past an adopted line without amending its budget."
     >
       <div className="grid grid-cols-1 gap-4 px-4 *:data-[slot=card]:rounded-[10px] *:data-[slot=card]:shadow-none lg:px-6 @3xl/main:grid-cols-3">
         <Card>

@@ -1,6 +1,7 @@
 {
+  "id": "magnolia",
   "client": "Town of Magnolia Springs",
-  "state": "MS",
+  "state": "Mississippi",
   "fy_start": "2025-10-01",
   "fy_end": "2026-09-30",
   "materiality": 25000.0,
