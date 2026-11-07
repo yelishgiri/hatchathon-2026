@@ -13,14 +13,14 @@ to `AUDITBRIDGE_API` when that is set.
 
 ## Data export
 
-The app doesn't call the engine to render pages. `engine/export_snapshot.py`
-runs the tests on the sample town and writes `data/magnolia.json`, which the
-pages read at build time. Run `npm run export` after changing the engine or
-the sample data.
+Pages read the current client from `GET /api/engagement`. When the engine
+isn't running, they fall back to `data/magnolia.json`, which
+`engine/export_snapshot.py` writes from the sample town. Run `npm run export`
+after changing the engine or the sample data so the fallback stays current.
 
-`lib/engagement.ts` imports the JSON and is used only by server components,
-so the 962-line ledger stays out of the browser bundle. Client components
-import types and helpers from `lib/format.ts`.
+`lib/engagement.ts` is used only by server components, so the 962-line ledger
+stays out of the browser bundle. Client components import types and helpers
+from `lib/format.ts`.
 
 ## Checks
 

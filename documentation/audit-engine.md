@@ -19,7 +19,7 @@ master files or statement pages.
 | T01  | The same vendor paid twice for one invoice, or within 14 days                              | Occurrence    |
 | T02  | Gaps or repeats in the check number sequence                                               | Completeness  |
 | T03  | Payments to one vendor within 7 days that split a purchase under the $5,000 approval limit | Authorization |
-| T04  | Round-dollar journal entries of $1,000 or more                                             | Accuracy      |
+| T04  | Round-dollar entries of $1,000 or more, rated higher for manual journal entries            | Accuracy      |
 | T05  | Entries posted on a weekend                                                                | Occurrence    |
 | T06  | Entries keyed in more than 10 days after year end but dated inside it                      | Cutoff        |
 | T07  | Manual journal entries that increase revenue                                               | Occurrence    |
@@ -52,14 +52,24 @@ cd engine && .venv/bin/python data_gen/generate_town.py --out sample_data --seed
 
 `engine/api/server.py` is a FastAPI app the web app proxies to.
 
-| Route                 | What it does                                                      |
-| --------------------- | ----------------------------------------------------------------- |
-| `GET /api/health`     | The client name, finding count and whether Claude is on           |
-| `POST /api/ask`       | Turn a question into a filter, run it, return the filter and rows |
-| `POST /api/workpaper` | Build the Excel workpaper with the auditor's dispositions         |
+| Route                    | What it does                                                      |
+| ------------------------ | ----------------------------------------------------------------- |
+| `GET /api/health`        | The client name, finding count and whether Claude is on           |
+| `GET /api/engagement`    | Everything the pages show for the current client                  |
+| `POST /api/engagement`   | Run the tests on uploaded files and make them the current client  |
+| `DELETE /api/engagement` | Return to the Magnolia Springs demo                               |
+| `POST /api/ask`          | Turn a question into a filter, run it, return the filter and rows |
+| `POST /api/explain`      | Reword one exception for a town clerk, using only its facts       |
+| `POST /api/workpaper`    | Build the Excel workpaper with the auditor's dispositions         |
+
+Uploads are limited to 25 MB a file, which is far more than a small town's
+year of ledger and statements. `auditbridge/engagement.py` loads the files
+and runs the tests, and `auditbridge/snapshot.py` turns the results into
+what the pages show.
 
 `/api/ask` uses a rule-based parser. With `ANTHROPIC_API_KEY` set, Claude
-parses the question instead, but it only writes the filter; pandas runs it.
+Opus 5.5 parses the question instead, but it only writes the filter; pandas
+runs it. Set `AUDITBRIDGE_MODEL` to use a different model.
 The response always includes the filter, so an auditor can see what was
 searched.
 
