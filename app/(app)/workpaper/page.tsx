@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { PageFrame } from "@/components/page-frame";
 import { WorkpaperView } from "@/components/workpaper-view";
-import { engagement as e, fyLabel } from "@/lib/engagement";
+import { getEngagement, fyLabel } from "@/lib/engagement";
 
 export const metadata: Metadata = { title: "Workpaper" };
 
-export default function WorkpaperPage() {
+export default async function WorkpaperPage() {
+  const e = await getEngagement();
   return (
     <PageFrame
       title="Workpaper"

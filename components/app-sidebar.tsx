@@ -10,6 +10,7 @@ import {
   LayoutDashboardIcon,
   ScaleIcon,
   SettingsIcon,
+  UploadIcon,
 } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { LogoMark } from "@/components/logo";
@@ -52,6 +53,7 @@ export function AppSidebar({
   const records: Item[] = [
     { title: "General Ledger", url: "/ledger", icon: <BookOpenTextIcon /> },
     { title: "Workpaper", url: "/workpaper", icon: <FileSpreadsheetIcon /> },
+    { title: "New Engagement", url: "/engagement", icon: <UploadIcon /> },
   ];
 
   const group = (label: string, items: Item[]) => (
@@ -86,7 +88,7 @@ export function AppSidebar({
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton size="lg" className="gap-2.5">
+            <SidebarMenuButton size="lg" className="gap-2.5" render={<a href="/engagement" />}>
               <LogoMark size={32} />
               <span className="grid min-w-0 flex-1 text-left leading-tight">
                 <span className="truncate text-sm font-semibold">

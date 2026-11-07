@@ -3,9 +3,10 @@ import { ExceptionsWorkspace } from "@/components/exceptions-workspace";
 import { PageFrame } from "@/components/page-frame";
 import { StartReviewButton } from "@/components/start-review-button";
 import { SummaryStrip } from "@/components/summary-strip";
-import { accountLabel, engagement as e, fyLabel } from "@/lib/engagement";
+import { accountLabel, getEngagement, fyLabel } from "@/lib/engagement";
 
-export default function Overview() {
+export default async function Overview() {
+  const e = await getEngagement();
   const fy = fyLabel(e.fy_end);
   const over = e.budget_over[0];
 
@@ -13,7 +14,7 @@ export default function Overview() {
     <PageFrame
       title="Overview"
       heading={`${e.findings.length} Exceptions Awaiting Review`}
-      description={`${e.client}, Mississippi. ${e.ledger.transactions} transactions tested for the fiscal year ended ${fy.end}.`}
+      description={`${e.client}, ${e.state}. ${e.ledger.transactions} transactions tested for the fiscal year ended ${fy.end}.`}
       action={<StartReviewButton />}
     >
       <SummaryStrip
@@ -33,6 +34,7 @@ export default function Overview() {
             over: over.actual - over.budget,
           }
         }
+        hasBudget={e.budget.length > 0}
         refs={e.findings.map((f) => f.ref)}
       />
       {/* TanStack reads Date.now() in development, which prerendering only allows inside Suspense. */}

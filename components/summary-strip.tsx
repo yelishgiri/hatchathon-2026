@@ -11,12 +11,13 @@ type Props = {
   materiality: number;
   bank: { unexplained: number; accounts: { name: string; last4: string; tied: boolean }[] };
   budget: { account: string; pct: number; over: number } | undefined;
+  hasBudget: boolean;
   refs: string[];
 };
 
 // One panel instead of four cards: each figure gets the small picture that explains it,
 // and the progress section updates as the auditor works.
-export function SummaryStrip({ flagged, materiality, bank, budget, refs }: Props) {
+export function SummaryStrip({ flagged, materiality, bank, budget, hasBudget, refs }: Props) {
   const { statusOf } = useDispositions();
   const done = refs.filter((r) => statusOf(r) !== "Open").length;
   const tied = bank.accounts.filter((a) => a.tied).length;
@@ -28,42 +29,48 @@ export function SummaryStrip({ flagged, materiality, bank, budget, refs }: Props
     >
       <Cell label="Flagged Transaction Value" href="/exceptions">
         <Figure>{money(flagged.value)}</Figure>
-        <div className="mt-4 flex h-2 gap-0.5 overflow-hidden rounded-full">
-          <span className="bg-navy" style={{ width: `${(flagged.high / flagged.value) * 100}%` }} />
-          <span
-            className="bg-navy/30"
-            style={{ width: `${(flagged.medium / flagged.value) * 100}%` }}
-          />
-        </div>
+        <dl className="mt-4 grid grid-cols-[1fr_auto] gap-x-4 gap-y-1.5 text-sm">
+          <dt className="text-muted-foreground">High severity</dt>
+          <dd className="text-right tabular-nums">{money(flagged.high)}</dd>
+          <dt className="text-muted-foreground">Medium severity</dt>
+          <dd className="text-right tabular-nums">{money(flagged.medium)}</dd>
+        </dl>
         <Caption>
-          {flagged.items} distinct items, each counted once. High severity{" "}
-          {money(flagged.high).replace(/\.\d\d$/, "")}, medium{" "}
-          {money(flagged.medium).replace(/\.\d\d$/, "")}. {flagged.fraud} potential fraud
+          {flagged.items} distinct items, each counted once. {flagged.fraud} potential fraud
           indicators. Materiality {money(materiality).replace(".00", "")}.
         </Caption>
       </Cell>
 
       <Cell label="Unreconciled Difference" href="/bank">
-        <Figure className={bank.unexplained ? "text-risk" : undefined}>
-          {money(bank.unexplained)}
-        </Figure>
-        <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-1.5 text-sm">
-          {bank.accounts.map((a) => (
-            <li key={a.last4} className="flex items-center gap-1.5">
-              {a.tied ? (
-                <CircleCheckIcon className="text-positive size-4" />
-              ) : (
-                <TriangleAlertIcon className="text-risk size-4" />
-              )}
-              {a.name}
-            </li>
-          ))}
-        </ul>
-        <Caption>
-          {tied === bank.accounts.length
-            ? `All ${tied} bank accounts reconciled with no outstanding differences.`
-            : `${tied} of ${bank.accounts.length} bank accounts reconciled.`}
-        </Caption>
+        {bank.accounts.length === 0 ? (
+          <>
+            <Figure>Not tested</Figure>
+            <Caption>No bank statements were uploaded with this engagement.</Caption>
+          </>
+        ) : (
+          <>
+            <Figure className={bank.unexplained ? "text-risk" : undefined}>
+              {money(bank.unexplained)}
+            </Figure>
+            <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-1.5 text-sm">
+              {bank.accounts.map((a) => (
+                <li key={a.last4} className="flex items-center gap-1.5">
+                  {a.tied ? (
+                    <CircleCheckIcon className="text-positive size-4" />
+                  ) : (
+                    <TriangleAlertIcon className="text-risk size-4" />
+                  )}
+                  {a.name}
+                </li>
+              ))}
+            </ul>
+            <Caption>
+              {tied === bank.accounts.length
+                ? `All ${tied} bank accounts reconciled with no outstanding differences.`
+                : `${tied} of ${bank.accounts.length} bank accounts reconciled.`}
+            </Caption>
+          </>
+        )}
       </Cell>
 
       <Cell label="Highest Budget Utilization" href="/budget">
@@ -86,8 +93,12 @@ export function SummaryStrip({ flagged, materiality, bank, budget, refs }: Props
           </>
         ) : (
           <>
-            <Figure>Within budget</Figure>
-            <Caption>Every line is within the adopted budget.</Caption>
+            <Figure>{hasBudget ? "Within budget" : "Not tested"}</Figure>
+            <Caption>
+              {hasBudget
+                ? "Every line is within the adopted budget."
+                : "No adopted budget was uploaded with this engagement."}
+            </Caption>
           </>
         )}
       </Cell>

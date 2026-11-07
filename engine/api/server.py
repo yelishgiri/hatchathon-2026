@@ -2,59 +2,39 @@
 
 Run from engine/:  .venv/bin/uvicorn api.server:app --port 8000
 The web app proxies /api/* here (see next.config.ts). Numbers are never computed by AI:
-/api/ask turns a question into a visible filter spec and runs it with pandas.
+/api/ask turns a question into a visible filter spec and runs it with pandas, and
+/api/explain only rewords facts the tests already found.
 """
 
 from __future__ import annotations
 
-import glob
 import json
 from datetime import date
-from functools import lru_cache
-from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
-from auditbridge import llm
-from auditbridge.audit_tests import Config, run_all
-from auditbridge.ingest import (
-    load_bank_statement,
-    load_budget,
-    load_general_ledger,
-    load_table,
-    transactions_view,
-)
+from auditbridge import engagement, llm
 from auditbridge.query import ask
 from auditbridge.workpaper import build_workpaper
 
-ROOT = Path(__file__).resolve().parents[1]
-DEMO = ROOT / "sample_data"
-app = FastAPI(title="AuditBridge API", version="1.0")
+app = FastAPI(title="AuditBridge API", version="1.1")
 
 STATUSES = {"Open", "Cleared", "Proposed adjustment", "Report as finding", "Passed"}
+MAX_UPLOAD = 25 * 1024 * 1024  # a town's year of ledger and statements is a few MB
 
-
-@lru_cache(maxsize=1)
-def engagement():
-    """Load and test the demo town once; every request reuses the same results."""
-    gl, _ = load_general_ledger(DEMO / "general_ledger.csv")
-    stmts = [load_bank_statement(f) for f in sorted(glob.glob(str(DEMO / "bank_*.pdf")))]
-    cfg = Config(client="Town of Magnolia Springs")
-    res = run_all(
-        gl,
-        cfg,
-        vendors=load_table(DEMO / "vendors.csv"),
-        employees=load_table(DEMO / "employees.csv"),
-        budget=load_budget(DEMO / "budget.csv"),
-        statements=stmts,
-    )
-    return cfg, res, transactions_view(gl)
+# One engagement at a time, held in memory. Restarting the engine returns to the demo.
+current = engagement.demo()
 
 
 class AskIn(BaseModel):
     question: str = Field(min_length=1, max_length=500)
+
+
+class ExplainIn(BaseModel):
+    ref: str = Field(max_length=20)
+    audience: str = Field("clerk", pattern="^(clerk|auditor)$")
 
 
 class Disposition(BaseModel):
@@ -68,21 +48,88 @@ class WorkpaperIn(BaseModel):
     reviewed_by: str = Field("", max_length=80)
 
 
+def _finding(ref: str):
+    for f in current.res.findings:
+        if f.ref == ref:
+            return f
+    raise HTTPException(404, f"No exception {ref!r} in this engagement")
+
+
+async def _file(upload: UploadFile | None, kinds: tuple[str, ...]):
+    if upload is None or not upload.filename:
+        return None
+    if not upload.filename.lower().endswith(kinds):
+        raise HTTPException(422, f"{upload.filename}: expected a {' or '.join(kinds)} file")
+    if upload.size and upload.size > MAX_UPLOAD:
+        raise HTTPException(413, f"{upload.filename} is over 25 MB")
+    return (upload.file, upload.filename)
+
+
 @app.get("/api/health")
 def health():
-    cfg, res, tv = engagement()
     return {
         "ok": True,
-        "client": cfg.client,
-        "findings": len(res.findings),
-        "transactions": len(tv),
+        "id": current.id,
+        "client": current.cfg.client,
+        "findings": len(current.res.findings),
+        "transactions": len(current.tv),
         "ai": llm.available(),
     }
 
 
+@app.get("/api/engagement")
+def get_engagement():
+    return Response(json.dumps(current.snapshot(), default=str), media_type="application/json")
+
+
+@app.post("/api/engagement")
+async def upload_engagement(
+    client: str = Form(min_length=2, max_length=120),
+    state: str = Form("Mississippi", max_length=40),
+    fy_end: date = Form(),
+    ledger: UploadFile = File(),
+    statements: list[UploadFile] = File(default=[]),
+    vendors: UploadFile | None = File(None),
+    employees: UploadFile | None = File(None),
+    budget: UploadFile | None = File(None),
+):
+    global current
+    tables = (".csv", ".xlsx", ".xls")
+    try:
+        loaded = engagement.run(
+            await _file(ledger, tables),
+            [s for s in [await _file(u, (".pdf", ".csv")) for u in statements] if s],
+            client=client.strip(),
+            state=state.strip(),
+            fy_end=fy_end,
+            vendors=await _file(vendors, tables),
+            employees=await _file(employees, tables),
+            budget=await _file(budget, tables),
+        )
+    except HTTPException:
+        raise
+    except Exception as e:  # unreadable files: tell the user which step failed
+        raise HTTPException(422, f"Couldn't read the files: {e}") from e
+    current = loaded
+    return {
+        "id": current.id,
+        "client": current.cfg.client,
+        "findings": len(current.res.findings),
+        "transactions": len(current.tv),
+        "accounts_reconciled": len(current.res.recs),
+    }
+
+
+@app.delete("/api/engagement")
+def reset_engagement():
+    global current
+    current = engagement.demo()
+    return {"id": current.id, "client": current.cfg.client}
+
+
 @app.post("/api/ask")
 def ask_ledger(body: AskIn):
-    cfg, _, tv = engagement()
+    cfg, tv = current.cfg, current.tv
     spec, rows, engine = ask(body.question, tv, cfg.fy_start, cfg.fy_end, use_llm=llm.available())
     out = rows[
         ["date", "type", "num", "name", "memo", "amount", "fund", "user", "source_rows"]
@@ -99,9 +146,24 @@ def ask_ledger(body: AskIn):
     }
 
 
+@app.post("/api/explain")
+def explain(body: ExplainIn):
+    f = _finding(body.ref)
+    if not llm.available():  # a normal state, not an error: the panel says how to turn it on
+        return {
+            "ref": f.ref,
+            "audience": body.audience,
+            "ai": False,
+            "detail": "Set ANTHROPIC_API_KEY on the engine to turn on plain-English rewrites.",
+        }
+    text = llm.plain_english(f, body.audience)
+    # plain_english falls back to the template when Claude declines or can't be reached.
+    return {"ref": f.ref, "audience": body.audience, "text": text, "ai": text != f.explanation}
+
+
 @app.post("/api/workpaper")
 def workpaper(body: WorkpaperIn):
-    cfg, res, _ = engagement()
+    cfg, res = current.cfg, current.res
     known = {f.ref for f in res.findings}
     disp = {}
     for ref, d in body.dispositions.items():

@@ -16,7 +16,7 @@ import json
 import os
 import re
 
-DEFAULT_MODEL = os.environ.get("AUDITBRIDGE_MODEL", "claude-sonnet-5-5")
+DEFAULT_MODEL = os.environ.get("AUDITBRIDGE_MODEL", "claude-opus-5-5")
 
 
 def available() -> bool:
@@ -29,8 +29,29 @@ def _client():
     return anthropic.Anthropic()
 
 
-def _text(resp) -> str:
-    return "".join(b.text for b in resp.content if getattr(b, "type", "") == "text").strip()
+def _ask(prompt: str) -> str | None:
+    """One short rewrite or translation. None when Claude declines or can't be reached.
+
+    Thinking is always on and counts toward max_tokens, so the ceiling is generous even
+    though the answers are a few sentences; low effort keeps these quick and cheap.
+    """
+    import anthropic
+
+    try:
+        resp = _client().beta.messages.create(
+            model=DEFAULT_MODEL,
+            max_tokens=16000,
+            output_config={"effort": "low"},
+            betas=["server-side-fallback-2026-07-01"],
+            fallbacks="default",
+            messages=[{"role": "user", "content": prompt}],
+        )
+    except anthropic.APIError:  # auth, rate limit, network: callers fall back to templates
+        return None
+    if resp.stop_reason == "refusal":
+        return None
+    text = "".join(b.text for b in resp.content if b.type == "text").strip()
+    return text or None
 
 
 def plain_english(finding, audience: str = "auditor") -> str:
@@ -49,13 +70,7 @@ def plain_english(finding, audience: str = "auditor") -> str:
         f"Test: {finding.test_name} (assertion: {finding.assertion})\n"
         f"Finding: {finding.title}\nDetail: {finding.explanation}\nFacts: {json.dumps(finding.facts, default=str)}"
     )
-    try:
-        resp = _client().messages.create(
-            model=DEFAULT_MODEL, max_tokens=400, messages=[{"role": "user", "content": prompt}]
-        )
-        return _text(resp) or finding.explanation
-    except Exception as e:  # network, auth, model errors: never break the app
-        return finding.explanation + f"\n\n_(AI rewrite unavailable: {type(e).__name__})_"
+    return _ask(prompt) or finding.explanation
 
 
 def question_to_spec(question: str, fields: dict, names: list[str]) -> dict | None:
@@ -84,12 +99,9 @@ def question_to_spec(question: str, fields: dict, names: list[str]) -> dict | No
         "day names. Use 'contains' for partial text.\n\n"
         f"Question: {question}"
     )
+    txt = _ask(prompt)
+    m = re.search(r"\{.*\}", txt or "", re.S)
     try:
-        resp = _client().messages.create(
-            model=DEFAULT_MODEL, max_tokens=600, messages=[{"role": "user", "content": prompt}]
-        )
-        txt = _text(resp)
-        m = re.search(r"\{.*\}", txt, re.S)
         return json.loads(m.group(0)) if m else None
-    except Exception:
+    except json.JSONDecodeError:
         return None

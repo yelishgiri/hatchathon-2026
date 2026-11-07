@@ -6,4 +6,5 @@ anthropic>=0.40
 pytest>=8.0
 fastapi>=0.115
 uvicorn>=0.32
+python-multipart>=0.0.20
 ruff>=0.14
