@@ -9,7 +9,7 @@ Outputs (in the output directory):
   employees.csv           Employee list
   budget.csv              Adopted expenditure budget by fund / account
   bank_<last4>.pdf        Bank statements, one per cash account, full fiscal year
-  answer_key.json         The planted anomalies (used by tests and the demo scorecard)
+  answer_key.json         The planted anomalies (used by the tests)
 
 All names, addresses and numbers are fictional. Run:
     python data_gen/generate_town.py --out sample_data
