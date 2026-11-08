@@ -2,14 +2,14 @@
 
 Every test is plain pandas: no LLM touches the numbers. Each finding carries the
 assertion it addresses and evidence pointers back to the source rows / pages so the
-auditor can vouch it. The LLM layer (explain.py) only rewords findings.
+auditor can vouch it. The LLM layer (llm.py) only rewords findings.
 
 Test catalogue (IDs are stable and used in the workpaper and answer key):
   T01 Duplicate payments                     Occurrence
   T02 Check sequence gaps / duplicate numbers Completeness
   T03 Split purchases under approval limit   Occurrence / Authorization
   T04 Round-dollar entries                   Accuracy
-  T05 Weekend / holiday postings             Occurrence
+  T05 Weekend postings                       Occurrence
   T06 Post-close or back-dated entries       Cutoff
   T07 Manual journal entries to revenue      Occurrence (revenue recognition fraud risk)
   T08 Vendor matches employee                Occurrence (fictitious vendor)
@@ -794,21 +794,3 @@ def run_all(gl, cfg: Config, vendors=None, employees=None, budget=None, statemen
         f.ref = f"B-{f.test_id[1:]}.{counters[f.test_id]}"
     bva = budget_vs_actual(gl, budget) if budget is not None and not budget.empty else None
     return Results(findings=findings, recs=recs, bva=bva, tests_run=ran)
-
-
-def benford(gl: pd.DataFrame) -> pd.DataFrame:
-    """First-digit distribution of payment amounts vs Benford's expectation (informational)."""
-    import math
-
-    p = payments(gl)
-    d = p["pay_amount"][p["pay_amount"] >= 10].astype(str).str.lstrip("0.").str[0].astype(int)
-    obs = d.value_counts(normalize=True).reindex(range(1, 10), fill_value=0)
-    exp = pd.Series({k: math.log10(1 + 1 / k) for k in range(1, 10)})
-    return pd.DataFrame(
-        {
-            "digit": range(1, 10),
-            "observed": obs.values,
-            "expected": exp.values,
-            "count": d.value_counts().reindex(range(1, 10), fill_value=0).values,
-        }
-    )
