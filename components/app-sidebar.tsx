@@ -133,10 +133,10 @@ export function AppSidebar({
           <SidebarMenuItem>
             <SidebarMenuButton size="lg">
               <span className="bg-muted text-graphite grid size-8 place-items-center rounded-lg text-xs font-semibold">
-                DW
+                DM
               </span>
               <span className="grid flex-1 text-left leading-tight">
-                <span className="truncate text-sm font-medium">Dana Whitfield</span>
+                <span className="truncate text-sm font-medium">Dana Moore</span>
                 <span className="text-muted-foreground truncate text-xs">Preparer</span>
               </span>
             </SidebarMenuButton>

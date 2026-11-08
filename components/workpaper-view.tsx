@@ -147,7 +147,7 @@ export function WorkpaperView({ findings }: { findings: Finding[] }) {
               label="Prepared by"
               value={prepared}
               onChange={(v) => setSign({ prepared: v, reviewed })}
-              placeholder="Dana Whitfield"
+              placeholder="Dana Moore"
             />
             <Field
               label="Reviewed by"
