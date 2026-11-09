@@ -91,3 +91,35 @@ def test_rule_based_questions(demo):
     assert engine == "rules" and len(res) == 1 and res.iloc[0]["amount"] == 25000
     spec, res, _ = ask("payments to Riverbend", tv, cfg.fy_start, cfg.fy_end, use_llm=False)
     assert len(res) == 3
+
+
+def test_uploaded_files_match_the_demo():
+    # The same files the upload page sends, as (file object, filename) pairs.
+    def up(name):
+        return (open(DATA / name, "rb"), name)
+
+    from datetime import date
+
+    from auditbridge import engagement
+
+    e = engagement.run(
+        up("general_ledger.csv"),
+        [up(f.name) for f in sorted(DATA.glob("bank_*.pdf"))],
+        client="Town of Pine Hill",
+        state="Mississippi",
+        fy_end=date(2026, 9, 30),
+        vendors=up("vendors.csv"),
+        employees=up("employees.csv"),
+        budget=up("budget.csv"),
+    )
+    assert e.id == "town-of-pine-hill-fy2026"
+    assert len(e.tv) == 481
+    assert len(e.res.findings) == 16
+    assert len(e.res.recs) == 3
+
+
+def test_tests_without_their_file_are_not_run():
+    gl, _ = load_general_ledger(DATA / "general_ledger.csv")
+    res = run_all(gl, Config(client="Town of Magnolia Springs"))
+    assert set(res.tests_run) == {f"T{i:02d}" for i in range(1, 8)}
+    assert all(f.test_id in res.tests_run for f in res.findings)

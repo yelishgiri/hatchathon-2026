@@ -772,9 +772,22 @@ def run_all(gl, cfg: Config, vendors=None, employees=None, budget=None, statemen
     recs = {
         acct: reconcile(gl, acct, s, cfg) for acct, s in match_statements(gl, statements).items()
     }
+
+    def has(df):
+        return df is not None and not df.empty
+
+    # A test with no file to read finds nothing, which must not read as "tested, clean".
+    inputs = {
+        "T08": has(vendors) and has(employees),
+        "T09": has(vendors) and "Created" in vendors.columns,
+        "T10": bool(recs),
+        "T11": has(budget),
+    }
     findings, ran = [], []
     for t in ALL_TESTS:
         tid = t.__name__[:3].upper()
+        if not inputs.get(tid, True):
+            continue
         res = t(
             gl,
             cfg,
