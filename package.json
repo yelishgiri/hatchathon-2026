@@ -5,7 +5,7 @@
   "scripts": {
     "setup": "python3 -m venv engine/.venv && engine/.venv/bin/pip install -r engine/requirements.txt",
     "dev": "trap 'kill 0' EXIT; npm run engine & next dev",
-    "engine": "cd engine && .venv/bin/uvicorn api.server:app --port 8000",
+    "engine": "cd engine && if [ -f ../.env ]; then set -a; . ../.env; set +a; fi; .venv/bin/uvicorn api.server:app --port 8000",
     "export": "cd engine && .venv/bin/python export_snapshot.py",
     "build": "next build",
     "start": "next start",

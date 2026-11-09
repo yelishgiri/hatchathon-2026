@@ -37,21 +37,22 @@ gets only the facts the test found and is told not to add, change or
 calculate numbers or to conclude that fraud occurred. Without
 `ANTHROPIC_API_KEY` on the engine, the button says how to turn it on.
 
-The engine reads the key only from its environment. Keep it in `.env` at the
-repo root, which git ignores, and load it into the shell before starting:
+Explanations use Claude Sonnet 5.5; set `AUDITBRIDGE_MODEL` to use another
+model. Keep the key in `.env` at the repo root, which git ignores.
+`npm run engine` loads that file when it exists and starts without it, so a
+missing key turns Explain off instead of stopping the engine.
 
 ```bash
 # once
 echo "ANTHROPIC_API_KEY=sk-ant-..." > .env
 
-# each time: load the key, then start the engine and the production app
-set -a; source .env; set +a
-npm run build
-(trap 'kill 0' EXIT; npm run engine & npm start)
+# each time, in two terminals: the engine first, then the production app
+npm run engine
+npm start
 ```
 
-Ctrl+C stops both. `npm run dev` also starts both, but compiles each page on
-first visit, which pauses a live demo.
+`npm run dev` also starts both, but compiles each page on first visit, which
+pauses a live demo.
 
 ## Flagged value
 

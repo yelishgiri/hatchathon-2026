@@ -16,7 +16,7 @@ import json
 import os
 import re
 
-DEFAULT_MODEL = os.environ.get("AUDITBRIDGE_MODEL", "claude-opus-5-5")
+DEFAULT_MODEL = os.environ.get("AUDITBRIDGE_MODEL", "claude-sonnet-5-5")
 
 
 def available() -> bool:
