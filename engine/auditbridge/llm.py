@@ -66,11 +66,14 @@ def plain_english(finding, audience: str = "auditor") -> str:
     prompt = (
         f"Rewrite this audit exception for {who}. 3-4 sentences: what was found, why it matters, "
         f"what to do next. Use ONLY the facts below. Do not add, change or calculate any numbers, dates or names. "
-        f"Do not conclude that fraud occurred; say what needs to be verified.\n\n"
+        f"Do not conclude that fraud occurred; say what needs to be verified. "
+        f"Write plain sentences with no Markdown, headings, bold or bullet points.\n\n"
         f"Test: {finding.test_name} (assertion: {finding.assertion})\n"
         f"Finding: {finding.title}\nDetail: {finding.explanation}\nFacts: {json.dumps(finding.facts, default=str)}"
     )
-    return _ask(prompt) or finding.explanation
+    text = _ask(prompt)
+    # The panel shows plain text, so stray Markdown would appear as literal asterisks.
+    return re.sub(r"[*#`]+", "", text).strip() if text else finding.explanation
 
 
 def question_to_spec(question: str, fields: dict, names: list[str]) -> dict | None:

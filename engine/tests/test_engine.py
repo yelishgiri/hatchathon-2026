@@ -123,3 +123,12 @@ def test_tests_without_their_file_are_not_run():
     res = run_all(gl, Config(client="Town of Magnolia Springs"))
     assert set(res.tests_run) == {f"T{i:02d}" for i in range(1, 8)}
     assert all(f.test_id in res.tests_run for f in res.findings)
+
+
+def test_clerk_explanation_drops_markdown(demo, monkeypatch):
+    from auditbridge import llm
+
+    *_, res = demo
+    monkeypatch.setattr(llm, "available", lambda: True)
+    monkeypatch.setattr(llm, "_ask", lambda prompt: "**What we found:** a vendor. ## Next")
+    assert llm.plain_english(res.findings[0], "clerk") == "What we found: a vendor.  Next"
