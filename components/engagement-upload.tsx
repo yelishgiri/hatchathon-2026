@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import {
+  DownloadIcon,
   FileSpreadsheetIcon,
   FileTextIcon,
   LoaderIcon,
@@ -243,6 +244,18 @@ export function EngagementUpload({ isDemo }: { isDemo: boolean }) {
             the demo&apos;s review is untouched.
           </p>
           <p>The files stay on this machine. The engine holds one client at a time.</p>
+          <p>
+            No client files yet? Try it with the demo town&apos;s ledger, bank statements and lists.
+          </p>
+          <Button
+            variant="outline"
+            className="bg-card w-fit"
+            nativeButton={false}
+            render={<a href="/api/sample-files" download />}
+          >
+            <DownloadIcon />
+            Download sample files
+          </Button>
           {!isDemo && (
             <Button
               type="button"

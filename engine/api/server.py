@@ -8,7 +8,9 @@ The web app proxies /api/* here (see next.config.ts). Numbers are never computed
 
 from __future__ import annotations
 
+import io
 import json
+import zipfile
 from datetime import date
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
@@ -118,6 +120,21 @@ async def upload_engagement(
         "transactions": len(current.tv),
         "accounts_reconciled": len(current.res.recs),
     }
+
+
+@app.get("/api/sample-files")
+def sample_files():
+    # The answer key lists the planted issues, so it stays out of the files a tester uploads.
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        for f in sorted(engagement.DEMO.iterdir()):
+            if f.suffix in (".csv", ".pdf"):
+                z.write(f, f"magnolia-springs/{f.name}")
+    return Response(
+        buf.getvalue(),
+        media_type="application/zip",
+        headers={"Content-Disposition": 'attachment; filename="magnolia-springs-files.zip"'},
+    )
 
 
 @app.delete("/api/engagement")
