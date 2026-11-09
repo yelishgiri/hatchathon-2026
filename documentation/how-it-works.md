@@ -37,6 +37,22 @@ gets only the facts the test found and is told not to add, change or
 calculate numbers or to conclude that fraud occurred. Without
 `ANTHROPIC_API_KEY` on the engine, the button says how to turn it on.
 
+The engine reads the key only from its environment. Keep it in `.env` at the
+repo root, which git ignores, and load it into the shell before starting:
+
+```bash
+# once
+echo "ANTHROPIC_API_KEY=sk-ant-..." > .env
+
+# each time: load the key, then start the engine and the production app
+set -a; source .env; set +a
+npm run build
+(trap 'kill 0' EXIT; npm run engine & npm start)
+```
+
+Ctrl+C stops both. `npm run dev` also starts both, but compiles each page on
+first visit, which pauses a live demo.
+
 ## Flagged value
 
 Several tests can flag the same entry: one $25,000 Sunday journal to revenue
