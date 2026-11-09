@@ -8,6 +8,9 @@ It strips the report's account headers and `Total` rows and keeps the source
 row of every posting, so each exception can point back to the file as
 received. PDF bank statements are read with `pdfplumber`.
 
+The upload page offers the demo town's files as a zip from
+`/api/sample-files`, without `answer_key.json`, so anyone can try an upload.
+
 ## The eleven tests
 
 `engine/auditbridge/audit_tests.py` runs every test with pandas. Each finding
@@ -27,6 +30,11 @@ master files or statement pages.
 | T09  | A vendor created in the last 90 days and paid large amounts                                | Occurrence    |
 | T10  | Bank items not in the books, checks outstanding over 60 days, amounts that differ          | Existence     |
 | T11  | Expenditure lines more than 10% over the adopted budget                                    | Compliance    |
+
+T08 and T09 need the vendor list (T08 also the employee list), T10 a bank
+statement and T11 the budget. Without its file a test is skipped and the
+workpaper index marks it `Not run`, so a missing file never reads as a clean
+result.
 
 Thresholds live in `Config`: $25,000 overall materiality and $1,250 clearly
 trivial. Fraud indicators (T03, T05 to T08, the missing bank withdrawal) are
