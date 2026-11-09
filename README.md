@@ -25,6 +25,7 @@ npm run dev
 | `npm run setup`        | Create `engine/.venv` and install the Python engine                  |
 | `npm run dev`          | Start the engine on `127.0.0.1:8000` and the app on `localhost:3000` |
 | `npm run engine`       | Start only the engine                                                |
+| `npm start`            | Serve the production build; run `npm run engine` alongside it        |
 | `npm run export`       | Regenerate `data/magnolia.json` from the engine                      |
 | `npm test`             | Run the engine tests                                                 |
 | `npm run lint`         | Check the app with ESLint and TypeScript                             |
