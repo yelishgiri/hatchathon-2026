@@ -4,8 +4,7 @@ Audit evidence from legacy books. Drop in a small town's QuickBooks Desktop
 export and bank statements, review every exception it finds, and download a
 cross-referenced Excel workpaper.
 
-Built for the VOXO Hatchathon 2026 Legacy Tech track, for the small CPA firms
-that audit Mississippi towns every year.
+Built for the small CPA firms that audit Mississippi towns every year.
 
 <p>
   <img src="documentation/images/overview.jpg" alt="The overview with the summary panel, flagged amount by audit area and the exceptions table" width="49%" />
